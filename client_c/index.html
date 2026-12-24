@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>C. Сборка публикаций</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>C. Сборка публикаций</h1>
+    <label>Профиль: <select id="profile"></select></label>
+    <span id="wait" hidden>Ожидание ответа…</span>
+    <span id="link" class="link">Связь: проверка…</span>
+</header>
+<nav>
+    <button data-screen="c1" class="active">C1 Подборка</button>
+    <button data-screen="c2">C2 Сопоставление путей</button>
+    <button data-screen="c3">C3 Проверка ссылок</button>
+    <button data-screen="c4">C4 Реестр выпусков</button>
+</nav>
+<main>
+    <section id="c1">
+        <h2>C1. Подборка для выпуска</h2>
+        <label>Поиск: <input id="p-q" placeholder="номер дела или код файла"></label>
+        <label>Сортировка: <select id="p-sort"><option value="-number">сначала новые</option><option value="number">по номеру дела</option><option value="version">по версии</option></select></label>
+        <button id="p-refresh">Обновить</button>
+        <div class="scroll">
+            <table id="p-table"><thead><tr><th>Дело</th><th>Проект</th><th>Версия</th><th>Позиций</th><th>Создано</th><th></th></tr></thead><tbody></tbody></table>
+        </div>
+        <p id="p-empty" class="muted" hidden>Нет дел, согласованных в B</p>
+        <div class="actions">
+            <button id="p-prev">&larr; Назад</button>
+            <span id="p-page" class="muted"></span>
+            <button id="p-next">Вперёд &rarr;</button>
+            <label>Строк: <select id="p-size"><option>10</option><option selected>20</option><option>50</option></select></label>
+        </div>
+        <div id="p-form" hidden>
+            <h3 id="p-title"></h3>
+            <div class="scroll">
+                <table id="p-items"><thead><tr><th>Включить</th><th>Код</th><th>Было &rarr; путь в выпуске</th><th>Размер, байт</th></tr></thead><tbody></tbody></table>
+            </div>
+            <p class="muted">Отметьте позиции в нужном порядке (порядок списка и есть порядок манифеста).</p>
+            <label><input type="checkbox" id="p-flat"> экспорт в одну папку (проверка совпадений имён)</label>
+            <div class="actions">
+                <button id="p-accept">Принять и выпустить снимок</button>
+                <button id="p-return" class="danger">Вернуть в B</button>
+            </div>
+            <textarea id="p-reason" class="reason-box" placeholder="Причина возврата (обязательно)"></textarea>
+        </div>
+    </section>
+    <section id="c2" hidden>
+        <h2>C2. Сопоставление путей по кодам</h2>
+        <label>Поиск дела: <input id="m-q" placeholder="номер дела"></label>
+        <label>Дело: <select id="m-case"></select></label>
+        <button id="m-show">Показать</button>
+        <table id="m-table"><thead><tr><th>Код</th><th>Было</th><th>Станет</th><th>Изменение</th><th>Состояние записи</th></tr></thead><tbody></tbody></table>
+        <p id="m-summary" class="muted"></p>
+    </section>
+    <section id="c3" hidden>
+        <h2>C3. Проверка ссылок при сведении папок</h2>
+        <label>Дело: <select id="k-case"></select></label>
+        <label><input type="checkbox" id="k-flat" checked> сведение в одну папку</label>
+        <button id="k-check">Проверить</button>
+        <div id="k-result"></div>
+    </section>
+    <section id="c4" hidden>
+        <h2>C4. Реестр выпусков</h2>
+        <label>Поиск: <input id="r-q" placeholder="номер дела или снимка"></label>
+        <label>Сортировка: <select id="r-sort"><option value="-code">сначала новые</option><option value="code">по номеру снимка</option></select></label>
+        <button id="r-refresh">Обновить</button>
+        <div class="scroll">
+            <table id="r-table"><thead><tr><th>Снимок</th><th>Дело</th><th>Версия</th><th>Создан</th><th>Автор</th><th></th></tr></thead><tbody></tbody></table>
+        </div>
+        <p id="r-empty" class="muted" hidden>Выпусков пока нет</p>
+        <div class="actions">
+            <button id="r-prev">&larr; Назад</button>
+            <span id="r-page" class="muted"></span>
+            <button id="r-next">Вперёд &rarr;</button>
+            <label>Строк: <select id="r-size"><option>10</option><option selected>20</option><option>50</option></select></label>
+        </div>
+        <div id="r-view"></div>
+    </section>
+</main>
+<div id="banner"></div>
+<script src="app.js"></script>
+</body>
+</html>

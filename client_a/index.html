@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>A. Приём медиаматериалов</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>A. Приём медиаматериалов</h1>
+    <label>Профиль: <select id="profile"></select></label>
+    <span id="wait" hidden>Ожидание ответа…</span>
+    <span id="link" class="link">Связь: проверка…</span>
+</header>
+<nav>
+    <button data-screen="a1" class="active">A1 Проекты</button>
+    <button data-screen="a2">A2 Виртуальные папки</button>
+    <button data-screen="a3">A3 Пакет метаданных</button>
+    <button data-screen="a4">A4 Ответы редакции</button>
+</nav>
+<main>
+    <section id="a1">
+        <h2>A1. Проекты</h2>
+        <label>Проект: <select id="a1-project"></select></label>
+        <button id="a1-refresh">Обновить</button>
+        <div id="a1-folders" class="cards"></div>
+    </section>
+    <section id="a2" hidden>
+        <h2>A2. Виртуальные папки</h2>
+        <div class="wrap">
+            <div id="a2-tree" class="tree"></div>
+            <div class="part">
+                <label>Проект: <select id="a2-project"></select></label>
+                <label>Папка: <select id="a2-folder"></select></label>
+                <label>Поиск: <input id="a2-q" placeholder="код или имя"></label>
+                <button id="a2-refresh">Показать</button>
+                <label>Сортировка: <select id="a2-sort"><option value="path">по пути</option><option value="code">по коду</option><option value="name">по имени</option><option value="bytes">по размеру</option></select></label>
+                <label><input type="checkbox" id="a2-desc"> по убыванию</label>
+                <p id="a2-count" class="muted"></p>
+                <div class="scroll">
+                    <table id="a2-table"><thead><tr><th>Код</th><th>Путь</th><th>Размер, байт</th><th>Расширение</th><th></th></tr></thead><tbody></tbody></table>
+                </div>
+                <div class="actions">
+                    <button id="a2-prev">&larr; Назад</button>
+                    <span id="a2-page" class="muted"></span>
+                    <button id="a2-next">Вперёд &rarr;</button>
+                    <label>Строк: <select id="a2-size"><option>10</option><option selected>20</option><option>50</option></select></label>
+                </div>
+            </div>
+        </div>
+        <h3>Перемещение выбранного файла</h3>
+        <p id="a2-picked" class="muted">Файл не выбран</p>
+        <label>Новая папка: <select id="a2-target"></select></label>
+        <label>Новое имя (расширение не меняется): <input id="a2-name"></label>
+        <p id="a2-preview" class="preview"></p>
+        <button id="a2-add">Добавить в пакет</button>
+    </section>
+    <section id="a3" hidden>
+        <h2>A3. Пакет метаданных</h2>
+        <p class="muted">Черновик хранится локально и переживает закрытие окна. Код команды сохраняется вместе с черновиком.</p>
+        <div class="scroll">
+            <table id="a3-table"><thead><tr><th>Код</th><th>До операции</th><th>Станет</th><th>Размер, байт</th><th>Коллизия в пакете</th><th></th></tr></thead><tbody></tbody></table>
+        </div>
+        <p id="a3-empty" class="muted">Пакет пуст</p>
+        <button id="a3-send">Отправить в B</button>
+        <button id="a3-clear" class="danger">Очистить пакет</button>
+    </section>
+    <section id="a4" hidden>
+        <h2>A4. Ответы редакции</h2>
+        <label>Статус: <select id="a4-status"><option value="">все</option><option value="sent">отправлено</option><option value="returned">возвращено</option><option value="approved">согласовано</option><option value="accepted">принято C</option><option value="applied">исполнено</option><option value="conflict">конфликт</option><option value="rejected">отклонено</option></select></label>
+        <label>Поиск: <input id="a4-q" placeholder="номер дела или код файла"></label>
+        <label>Сортировка: <select id="a4-sort"><option value="-number">сначала новые</option><option value="number">по номеру дела</option><option value="version">по версии</option></select></label>
+        <button id="a4-refresh">Показать</button>
+        <div class="scroll">
+            <table id="a4-table"><thead><tr><th>Дело</th><th>Статус</th><th>Версия</th><th>Позиций</th><th>Конфликтов</th><th>Создано</th><th></th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="actions">
+            <button id="a4-prev">&larr; Назад</button>
+            <span id="a4-page" class="muted"></span>
+            <button id="a4-next">Вперёд &rarr;</button>
+            <label>Строк: <select id="a4-size"><option>10</option><option selected>20</option><option>50</option></select></label>
+        </div>
+        <div id="a4-details"></div>
+    </section>
+</main>
+<div id="banner"></div>
+<script src="app.js"></script>
+</body>
+</html>

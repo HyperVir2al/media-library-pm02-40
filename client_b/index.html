@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>B. Медиатека проекта</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <h1>B. Медиатека проекта</h1>
+    <label>Профиль: <select id="profile"></select></label>
+    <span id="wait" hidden>Ожидание ответа…</span>
+    <span id="link" class="link">Связь: проверка…</span>
+</header>
+<nav>
+    <button data-screen="b1" class="active">B1 Каталог</button>
+    <button data-screen="b2">B2 Разбор заявки</button>
+    <button data-screen="b3">B3 Проверка и проведение</button>
+    <button data-screen="b4">B4 История</button>
+    <button data-screen="diag">Диагностика</button>
+</nav>
+<main>
+    <section id="b1">
+        <h2>B1. Виртуальный файловый каталог</h2>
+        <div class="wrap">
+            <div id="f-tree" class="tree"></div>
+            <div class="part">
+                <label>Проект: <select id="f-project"></select></label>
+                <label>Папка: <select id="f-folder"></select></label>
+                <label>Расширение: <input id="f-ext" size="6" placeholder="jpg"></label>
+                <label>Статус: <select id="f-status"><option value="">все</option><option>imported</option><option>active</option><option>archived</option></select></label>
+                <label>Размер от <input id="f-min" size="8" placeholder="байт"></label>
+                <label>до <input id="f-max" size="8" placeholder="байт"></label>
+                <label>Поиск: <input id="f-q" placeholder="код или имя"></label>
+                <button id="f-apply">Найти</button>
+                <button id="f-reset" class="danger">Сбросить отбор</button>
+                <p id="f-count" class="muted"></p>
+                <div class="scroll">
+                    <table id="f-table"><thead><tr><th>Код</th><th>Путь</th><th>Расш.</th><th>Размер, байт</th><th>Статус</th><th>Был ранее</th></tr></thead><tbody></tbody></table>
+                </div>
+                <div class="actions">
+                    <button id="f-prev">&larr; Назад</button>
+                    <span id="f-page" class="muted"></span>
+                    <button id="f-next">Вперёд &rarr;</button>
+                    <label>Строк: <select id="f-size"><option>10</option><option selected>20</option><option>50</option></select></label>
+                    <label>Сортировка: <select id="f-sort"><option value="path">по пути</option><option value="code">по коду</option><option value="name">по имени</option><option value="bytes">по размеру</option></select></label>
+                    <label><input type="checkbox" id="f-desc"> по убыванию</label>
+                </div>
+            </div>
+        </div>
+        <h3>Группы расширений по проекту <span class="muted">(число записей и суммарный размер; щёлкните строку, чтобы перейти к записям)</span></h3>
+        <p id="f-total" class="muted"></p>
+        <table id="f-groups" class="narrow clickable"><thead><tr><th>Расширение</th><th>Записей</th><th>Размер, байт</th></tr></thead><tbody></tbody></table>
+        <h3>Предполагаемые дубли <span class="muted">(одинаковое имя без учёта регистра и размер в разных папках)</span></h3>
+        <p id="f-dups-note" class="muted"></p>
+        <table id="f-dups" class="narrow"><thead><tr><th>Имя</th><th>Байт</th><th>Все пути</th></tr></thead><tbody></tbody></table>
+    </section>
+    <section id="b2" hidden>
+        <h2>B2. Разбор заявки</h2>
+        <div class="wrap">
+            <div id="c-tree" class="tree"></div>
+            <div class="part">
+                <label>Проект: <select id="c-project"></select></label>
+                <label>Статус: <select id="c-status"><option value="">все</option><option>sent</option><option>returned</option><option>approved</option><option>accepted</option><option>applied</option><option>conflict</option><option>rejected</option></select></label>
+                <label>Поиск: <input id="c-q" placeholder="номер дела или код файла"></label>
+                <label>Сортировка: <select id="c-sort"><option value="-number">сначала новые</option><option value="number">по номеру дела</option><option value="version">по версии</option></select></label>
+                <button id="c-apply">Найти</button>
+                <p id="c-empty" class="muted"></p>
+                <div class="scroll">
+                    <table id="c-table"><thead><tr><th>Дело</th><th>Проект</th><th>Статус</th><th>Версия</th><th>Позиций</th><th>Конфл.</th><th>Автор</th><th></th></tr></thead><tbody></tbody></table>
+                </div>
+                <div class="actions">
+                    <button id="c-prev">&larr; Назад</button>
+                    <span id="c-page" class="muted"></span>
+                    <button id="c-next">Вперёд &rarr;</button>
+                    <label>Строк: <select id="c-size"><option>10</option><option selected>20</option><option>50</option></select></label>
+                </div>
+            </div>
+        </div>
+        <div id="c-details"></div>
+    </section>
+    <section id="b3" hidden>
+        <h2>B3. Проверка и проведение</h2>
+        <h3>Правка позиций дела <span class="muted">(монтажёр, редактор медиатеки)</span></h3>
+        <label>Дело: <select id="e-case"></select></label>
+        <button id="e-load">Открыть</button>
+        <div id="e-items"></div>
+        <div class="actions"><button id="e-save">Сохранить правку</button></div>
+        <h3>Импорт записей медиатеки <span class="muted">(редактор медиатеки)</span></h3>
+        <label>Проект: <select id="i-project"></select></label>
+        <label>Файл: <input type="file" id="i-file" accept=".csv"></label>
+        <textarea id="i-text" class="reason-box" placeholder="или вставьте строки CSV: file;folder;name;bytes"></textarea>
+        <div class="actions">
+            <button id="i-preview">Предварительный просмотр</button>
+            <button id="i-confirm">Подтвердить импорт</button>
+        </div>
+        <p id="i-keys" class="muted"></p>
+        <table id="i-table" class="narrow" hidden><thead><tr><th>Стр.</th><th>Код</th><th>Папка</th><th>Имя</th><th>Байт</th><th>Состояние</th></tr></thead><tbody></tbody></table>
+        <table id="i-errors" class="narrow" hidden><thead><tr><th>Стр.</th><th>Поле</th><th>Причина</th></tr></thead><tbody></tbody></table>
+        <h3>Настройки учебного режима <span class="muted">(редактор медиатеки)</span></h3>
+        <label>Сбой внутри операции:
+            <select id="s-fault"><option value="">нет</option><option value="import">после первой записи импорта</option><option value="apply">после первой записи проведения</option></select>
+        </label>
+        <label><input type="checkbox" id="s-hide"> скрывать ответ сервиса</label>
+        <button id="s-save">Применить</button>
+    </section>
+    <section id="b4" hidden>
+        <h2>B4. История операции</h2>
+        <label>Тип: <select id="j-kind"><option value="">все</option><option>created</option><option>returned</option><option>revised</option><option>edited</option><option>approved</option><option>rejected</option><option>accepted</option><option>applied</option><option>moved</option><option>import</option><option>refused</option><option>setting</option></select></label>
+        <label>Объект: <select id="j-object"><option value="">все</option><option>plan</option><option>file</option><option>import</option></select></label>
+        <label>Автор: <select id="j-profile"></select></label>
+        <label>Поиск: <input id="j-q" placeholder="дело, причина, состояние"></label>
+        <label>Сортировка: <select id="j-sort"><option value="-moment">сначала новые</option><option value="moment">по времени</option><option value="id">по номеру события</option></select></label>
+        <button id="j-apply">Показать</button>
+        <button id="j-reset" class="danger">Сбросить</button>
+        <div class="scroll">
+            <table id="j-table"><thead><tr><th>Момент</th><th>№</th><th>Тип</th><th>Объект</th><th>Автор</th><th>Было</th><th>Стало</th><th>Причина</th><th></th></tr></thead><tbody></tbody></table>
+        </div>
+        <div class="actions">
+            <button id="j-prev">&larr; Назад</button>
+            <span id="j-page" class="muted"></span>
+            <button id="j-next">Вперёд &rarr;</button>
+            <label>Строк: <select id="j-size"><option>10</option><option selected>20</option><option>50</option></select></label>
+        </div>
+    </section>
+    <section id="diag" hidden>
+        <h2>Панель диагностики</h2>
+        <table id="d-table" class="narrow"><tbody></tbody></table>
+        <button id="d-refresh">Обновить</button>
+    </section>
+</main>
+<div id="banner"></div>
+<script src="app.js"></script>
+</body>
+</html>

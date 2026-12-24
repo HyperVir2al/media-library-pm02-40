@@ -27,7 +27,11 @@ FILE_SORTS = {
     "path": ("fo.code", "f.name"),
 }
 EVENT_SORTS = {"moment": ("e.moment", "e.id"), "id": ("e.id", "e.id")}
+CASE_SORTS = {"number": ("pl.id", "pl.id"), "version": ("pl.version", "pl.id"), "created": ("pl.created_at", "pl.id")}
+RELEASE_SORTS = {"code": ("s.id", "s.id")}
 FILTER_FIELDS = ("project", "folder", "ext", "min", "max")
+OWN_EVENTS = ("created", "revised", "returned", "rejected", "applied")
+OWN_DECISIONS = ("returned", "rejected", "applied")
 
 
 def one(conn, sql, params, message):
@@ -216,6 +220,7 @@ def change_view(c):
         "old_name": c["old_name"],
         "folder": c["new_folder"],
         "name": c["new_name"],
+        "bytes": c["bytes"],
         "conflict": c["conflict"],
         "current_folder": c["current_folder"],
         "current_name": c["current_name"],
@@ -250,12 +255,15 @@ def list_cases(conn, query):
         f"(SELECT count(*) FROM plan_change c WHERE c.plan_id = pl.id AND {CURRENT}) AS items, "
         f"(SELECT count(*) FROM plan_change c WHERE c.plan_id = pl.id AND c.conflict = 1 AND {CURRENT}) AS conflicts "
         "FROM plan pl JOIN project pr ON pr.id = pl.project_id JOIN profile pf ON pf.id = pl.author_id "
-        "ORDER BY pl.id DESC"
+        f"ORDER BY {order_by(query, CASE_SORTS, '-number')}"
     )
     role = role_of(conn, query.get("role") or "")
+    author = query.get("role") if role == "assistant" else query.get("author")
     text = (query.get("q") or "").strip()
     items = []
     for r in rows(conn.execute(sql)):
+        if author and r["author"] != author:
+            continue
         if query.get("project") and r["project"] != query["project"]:
             continue
         if query.get("status") and r["status"] != query["status"]:
@@ -279,10 +287,13 @@ def case_details(conn, number, role_code):
     plan = one(
         conn,
         "SELECT pl.*, pr.code AS project, pf.code AS author, pf.name AS author_name, pf.role AS author_role "
-        "FROM plan pl JOIN project pr ON pr.id = pl.project_id JOIN profile pf ON pf.id = pl.author_id WHERE pl.number = ?",
-        (number,),
+        "FROM plan pl JOIN project pr ON pr.id = pl.project_id JOIN profile pf ON pf.id = pl.author_id WHERE pl.number = ? OR pl.id = ?",
+        (number, number),
         f"Дело не найдено: {number}",
     )
+    role = role_of(conn, role_code or "")
+    if role == "assistant" and plan["author"] != role_code:
+        raise ApiError(403, "Дело создано другим профилем")
     plan_id = plan["id"]
     revisions = rows(conn.execute(
         "SELECT r.version, r.payload, r.created_at, pf.code AS author FROM revision r JOIN profile pf ON pf.id = r.author_id "
@@ -296,7 +307,10 @@ def case_details(conn, number, role_code):
         "SELECT e.id, e.moment, e.kind, e.old_state, e.new_state, e.reason, pf.code AS author, pf.name AS author_name "
         "FROM event e JOIN profile pf ON pf.id = e.profile_id WHERE e.object = 'plan' AND e.object_id = ? ORDER BY e.moment, e.id",
         (plan_id,)))
-    actions = allowed_actions(plan["status"], role_of(conn, role_code or ""))
+    if role == "assistant":
+        events = [e for e in events if e["kind"] in OWN_EVENTS]
+        decisions = [d for d in decisions if d["result"] in OWN_DECISIONS]
+    actions = allowed_actions(plan["status"], role)
     return 200, {
         "caseId": plan["number"],
         "project": plan["project"],
@@ -345,11 +359,15 @@ def list_events(conn, query):
 def releases(conn, query):
     sql = (
         "SELECT s.code, s.created_at, s.filter, pf.code AS author, pf.name AS author_name "
-        "FROM snapshot s JOIN profile pf ON pf.id = s.profile_id WHERE s.kind = 'release' ORDER BY s.id DESC"
+        f"FROM snapshot s JOIN profile pf ON pf.id = s.profile_id WHERE s.kind = 'release' ORDER BY {order_by(query, RELEASE_SORTS, '-code')}"
     )
-    items = rows(conn.execute(sql))
-    for s in items:
+    text = (query.get("q") or "").strip().lower()
+    items = []
+    for s in rows(conn.execute(sql)):
         s["filter"] = json.loads(s["filter"])
+        if text and text not in s["code"].lower() and text not in s["filter"].get("caseId", "").lower():
+            continue
+        items.append(s)
     number, size = paging(query)
     return 200, cut(items, number, size)
 

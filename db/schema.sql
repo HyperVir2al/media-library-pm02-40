@@ -82,7 +82,8 @@ CREATE TABLE plan_change (
     new_folder_id INTEGER NOT NULL REFERENCES folder(id),
     old_name TEXT NOT NULL,
     new_name TEXT NOT NULL,
-    conflict INTEGER NOT NULL DEFAULT 0 CHECK (conflict IN (0, 1))
+    conflict INTEGER NOT NULL DEFAULT 0 CHECK (conflict IN (0, 1)),
+    revision INTEGER NOT NULL DEFAULT 1 CHECK (revision > 0)
 );
 
 CREATE TABLE revision (
